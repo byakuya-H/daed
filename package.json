@@ -2,7 +2,7 @@
   "name": "@daeuniverse/monorepo",
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@10.24.0",
+  "packageManager": "pnpm@12.14.0",
   "description": "A Web Dashboard For dae",
   "author": {
     "email": "dae@v2raya.org",

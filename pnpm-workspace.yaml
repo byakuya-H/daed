@@ -2,6 +2,17 @@ packages:
   - apps/*
   - packages/*
 
+allowBuilds:
+  '@parcel/watcher': true
+  '@vscode/vsce-sign': false
+  esbuild: true
+  keytar: false
+
+# pnpm 11+ defaults this to true, so any dependency whose build script is not
+# explicitly approved above aborts the install with ERR_PNPM_IGNORED_BUILDS.
+# Restore pnpm 10's warn-and-continue behaviour; approved scripts still run.
+strictDepBuilds: false
+
 catalog:
   '@antfu/eslint-config': ^9.1.0
   '@commitlint/cli': ^21.2.0
@@ -124,8 +135,6 @@ catalog:
 catalogMode: prefer
 
 cleanupUnusedCatalogs: true
-
-neverBuiltDependencies: []
 
 overrides:
   ajv@>=8.0.0 <8.18.0: '>=8.18.0'
