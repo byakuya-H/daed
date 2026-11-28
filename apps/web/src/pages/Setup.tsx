@@ -21,7 +21,15 @@ const endpointURLSchema = z.object({
 
 const signupSchema = z.object({
   username: z.string().min(4).max(20),
-  password: z.string().min(6).max(20),
+  // The backend rejects weak passwords (must contain both a letter and a
+  // digit, length >= 6). Validate here so the failure is shown on the field
+  // instead of silently leaving no user behind.
+  password: z
+    .string()
+    .min(6)
+    .max(20)
+    .regex(/[A-Z]/i, 'Password must contain a letter')
+    .regex(/\d/, 'Password must contain a number'),
 })
 
 const loginSchema = z.object({
@@ -108,7 +116,7 @@ export function SetupPage() {
     const { username, password } = signupFormData
 
     try {
-      await request(
+      const { createUser: token } = await request(
         endpointFormData.endpointURL,
         graphql(`
           mutation CreateUser($username: String!, $password: String!) {
@@ -121,9 +129,14 @@ export function SetupPage() {
         },
       )
 
-      const numberUsers = await getNumberUsers(endpointFormData.endpointURL)
+      // createUser returns a JWT, so sign the user in directly instead of
+      // asking them to type the same credentials again (which used to bounce
+      // back to step 0 when the QueryProvider was keyed by the token).
+      toast.success(t('notifications.login succeeded'))
 
-      setNumberUsers(numberUsers)
+      tokenAtom.set(token)
+
+      nextStep()
     } catch (err) {
       toast.error((err as Error).message)
     }

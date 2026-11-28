@@ -57,8 +57,11 @@ export function QueryProvider({ children, colorScheme, themeMode, setThemeMode }
   const token = useStore(tokenAtom)
 
   // One cache per endpoint and token. Query observers keep the client they
-  // were created with, so the provider is keyed too: an identity change
-  // remounts the consumers instead of leaving them on the retired cache.
+  // were created with, so the authenticated layout (MainLayout) is keyed by
+  // the identity in Router.tsx: an identity change remounts the authenticated
+  // tree instead of leaving it on the retired cache. Keying this provider
+  // instead also remounted /setup and reset the wizard to step 0 right after
+  // login (the token change fires before the wizard advances).
   const identity = `${endpointURL}|${token}`
   const queryClient = useMemo(() => new QueryClient(), [identity])
 
@@ -95,7 +98,7 @@ export function QueryProvider({ children, colorScheme, themeMode, setThemeMode }
 
   return (
     <ColorSchemeContext value={colorSchemeContextValue}>
-      <QueryClientProvider key={identity} client={queryClient}>
+      <QueryClientProvider client={queryClient}>
         <GQLQueryClientProvider client={gqlClient}>{children}</GQLQueryClientProvider>
       </QueryClientProvider>
     </ColorSchemeContext>

@@ -9,12 +9,15 @@ import { endpointURLAtom, tokenAtom } from '~/store'
 export function Router() {
   const endpointURL = useStore(endpointURLAtom)
   const token = useStore(tokenAtom)
+  // Remount the authenticated layout (and its query observers) when the
+  // endpoint or token changes, without remounting the /setup wizard.
+  const identity = `${endpointURL}|${token}`
   const RouterType = import.meta.env.DEV ? BrowserRouter : HashRouter
 
   return (
     <RouterType>
       <Routes>
-        <Route path="/" element={<MainLayout />}>
+        <Route path="/" element={<MainLayout key={identity} />}>
           <Route index element={<OrchestratePage />} />
         </Route>
 
