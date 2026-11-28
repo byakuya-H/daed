@@ -2,9 +2,7 @@ OUTPUT ?= daed
 APPNAME ?= daed
 VERSION ?= 0.0.0.unknown
 
-# `dist` must rerun whenever the frontend sources change; depending only on
-# package.json/pnpm-lock.yaml left a stale web bundle embedded in daed.
-.PHONY: submodules submodule dist
+.PHONY: submodules submodule
 
 daed:
 
@@ -42,7 +40,12 @@ PFLAGS ?=
 ifeq (,$(wildcard ./.git))
 	PFLAGS += HUSKY=0
 endif
-dist: package.json pnpm-lock.yaml
+# Rebuild the web bundle when the frontend sources (or the dependency lock)
+# change. Depending only on package.json/pnpm-lock.yaml left a stale bundle
+# embedded in daed after a source edit.
+WEB_SRCS := $(shell find apps/web/src -type f 2>/dev/null)
+
+dist: package.json pnpm-lock.yaml $(WEB_SRCS)
 	$(PFLAGS) pnpm i
 	TURBO_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 pnpm build
 	@if [ -d "apps/web/dist" ]; then \
