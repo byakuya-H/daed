@@ -98,6 +98,10 @@ export function ConfigDetailView({ config }: ConfigDetailViewProps) {
             value={<code className="text-xs bg-muted px-1.5 py-0.5 rounded">{global.pprofPort}</code>}
           />
         )}
+        <DetailItem
+          label={t('bpfConnStateMapSize')}
+          value={<code className="text-xs bg-muted px-1.5 py-0.5 rounded">{global.bpfConnStateMapSize}</code>}
+        />
       </SectionCard>
 
       {/* Interface and Kernel Options */}
@@ -108,11 +112,8 @@ export function ConfigDetailView({ config }: ConfigDetailViewProps) {
           label={t('autoConfigKernelParameter')}
           value={<BooleanBadge value={global.autoConfigKernelParameter} />}
         />
+        <DetailItem label={t('disableThp')} value={<BooleanBadge value={global.disableThp} />} />
         <DetailItem label={t('mptcp')} value={<BooleanBadge value={global.mptcp} />} />
-        <DetailItem
-          label={t('enableLocalTcpFastRedirect')}
-          value={<BooleanBadge value={global.enableLocalTcpFastRedirect} />}
-        />
       </SectionCard>
 
       {/* Connecting Options */}
@@ -120,6 +121,11 @@ export function ConfigDetailView({ config }: ConfigDetailViewProps) {
         <DetailItem label={t('dialMode')} value={<Badge variant="secondary">{global.dialMode}</Badge>} />
         <DetailItem label={t('allowInsecure')} value={<BooleanBadge value={global.allowInsecure} />} />
         <DetailItem label={t('disableWaitingNetwork')} value={<BooleanBadge value={global.disableWaitingNetwork} />} />
+        <DetailItem label={t('autoSniffPunt')} value={<BooleanBadge value={global.autoSniffPunt} />} />
+        <DetailItem
+          label={t('udphopInterval')}
+          value={<code className="text-xs bg-muted px-1.5 py-0.5 rounded">{global.udphopInterval}</code>}
+        />
       </SectionCard>
 
       {/* Node Connectivity Check */}
@@ -151,6 +157,19 @@ export function ConfigDetailView({ config }: ConfigDetailViewProps) {
           value={<Badge variant="secondary">{global.tlsImplementation}</Badge>}
         />
         <DetailItem label={t('utlsImitate')} value={<Badge variant="outline">{global.utlsImitate}</Badge>} />
+        <DetailItem label={t('tlsFragment')} value={<BooleanBadge value={global.tlsFragment} />} />
+        {global.tlsFragment && (
+          <>
+            <DetailItem
+              label={t('tlsFragmentLength')}
+              value={<code className="text-xs bg-muted px-1.5 py-0.5 rounded">{global.tlsFragmentLength}</code>}
+            />
+            <DetailItem
+              label={t('tlsFragmentInterval')}
+              value={<code className="text-xs bg-muted px-1.5 py-0.5 rounded">{global.tlsFragmentInterval}</code>}
+            />
+          </>
+        )}
       </SectionCard>
 
       {/* DNS */}

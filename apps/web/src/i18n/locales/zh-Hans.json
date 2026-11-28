@@ -158,7 +158,14 @@
       "pprofPort": "pprof 端口",
       "mptcp": "启用 MPTCP。",
       "bandwidthMaxTx": "访问互联网的最大上行带宽。它对某些特定协议（如 Hysteria2）很有用、在提供带宽信息的情况下，其性能会更好。单位可以是 b、kb、mb、gb、tb 或字节/秒。'1 gbps' # uplink, or '1 g' or '1 gb' or '1 gbps' or 125000000 (which is 1000/8*1000*1000)",
-      "bandwidthMaxRx": "访问互联网的最大下行带宽。它对某些特定协议（如 Hysteria2）很有用、在提供带宽信息的情况下，其性能会更好。单位可以是 b、kb、mb、gb、tb 或字节/秒。'200 mbps' # downlink, or '200 m' or '200 mb' or '200 mbps' or 25000000 (which is 200/8*1000*1000)"
+      "bandwidthMaxRx": "访问互联网的最大下行带宽。它对某些特定协议（如 Hysteria2）很有用、在提供带宽信息的情况下，其性能会更好。单位可以是 b、kb、mb、gb、tb 或字节/秒。'200 mbps' # downlink, or '200 m' or '200 mb' or '200 mbps' or 25000000 (which is 200/8*1000*1000)",
+      "tlsFragment": "启用 TLS 分片以绕过 SNI 阻断。若为 true，dae 会将 Client Hello 分片发送。",
+      "tlsFragmentLength": "TLS 分片包长度范围，单位为字节（例如 50-100）。每个分片长度从此范围内随机生成。",
+      "tlsFragmentInterval": "TLS 分片包间隔，单位为毫秒（例如 10-20）。每个间隔从此范围内随机生成。",
+      "udphopInterval": "UDP hop 包的发送间隔（Hysteria2 udphop）。Go duration 格式，例如 30s。",
+      "disableThp": "为 dae 进程禁用透明大页（THP）。",
+      "autoSniffPunt": "自动注入内核态 sniff-punt 规则，使设备白名单在客户端 DNS 绕过 dae 时仍然生效。需要启用 sniffing。",
+      "bpfConnStateMapSize": "BPF 连接状态映射表的大小。值越大可跟踪更多并发连接，但会占用更多内存。"
     },
     "group": {
       "Min": "从组中为每个连接选择最后延迟最小的节点",
@@ -170,6 +177,9 @@
   },
   "dialMode": "拨号模式",
   "disableWaitingNetwork": "禁用网络等待",
+  "disableThp": "禁用 THP",
+  "autoSniffPunt": "自动 Sniff Punt",
+  "bpfConnStateMapSize": "BPF 连接状态映射大小",
   "disconnected": "未连接",
   "display name": "展示名",
   "routingSimple": {
@@ -336,6 +346,9 @@
     "dark": "深色"
   },
   "tlsImplementation": "TLS 实现",
+  "tlsFragment": "TLS 分片",
+  "tlsFragmentLength": "TLS 分片长度",
+  "tlsFragmentInterval": "TLS 分片间隔",
   "tproxyPort": "透明代理端口",
   "tproxyPortProtect": "透明代理端口保护",
   "pprofPort": "pprof 端口",
@@ -347,6 +360,7 @@
   "fallbackResolver": "备用解析器",
   "trace": "跟踪",
   "udpCheckDns": "UDP 检测 DNS",
+  "udphopInterval": "UDP Hop 间隔",
   "updatedAt": "更新时间",
   "user": "用户",
   "username": "用户名",

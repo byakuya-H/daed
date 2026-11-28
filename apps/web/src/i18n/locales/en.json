@@ -158,7 +158,14 @@
       "pprofPort": "Pprof Port",
       "mptcp": "Enable MPTCP",
       "bandwidthMaxTx": "The maximum bandwidth for accessing the Internet. It is useful for some specific protocols (e.g., Hysteria2). '200 mbps' # uplink, '200 m', '200 mb', '200 mbps' or 25000000 (which is 200/8*1000*1000)",
-      "bandwidthMaxRx": "The maximum bandwidth for accessing the Internet. It is useful for some specific protocols (e.g., Hysteria2). '200 mbps' # downlink, '200 m', '200 mb', '200 mbps' or 25000000 (which is 200/8*1000*1000)"
+      "bandwidthMaxRx": "The maximum bandwidth for accessing the Internet. It is useful for some specific protocols (e.g., Hysteria2). '200 mbps' # downlink, '200 m', '200 mb', '200 mbps' or 25000000 (which is 200/8*1000*1000)",
+      "tlsFragment": "Enable TLS fragmentation to bypass SNI blocking. If true, dae sends the Client Hello in fragments.",
+      "tlsFragmentLength": "TLS fragment packet length range, in bytes (e.g., 50-100). Each fragment length is randomly generated from this range.",
+      "tlsFragmentInterval": "TLS fragment packet interval, in milliseconds (e.g., 10-20). Each interval is randomly generated from this range.",
+      "udphopInterval": "Interval between UDP hop packets (Hysteria2 udphop). Go duration format, e.g., 30s.",
+      "disableThp": "Disable Transparent Huge Pages (THP) for the dae process.",
+      "autoSniffPunt": "Automatically inject kernel-space sniff-punt rules so device whitelists still apply when a client's DNS bypasses dae. Requires sniffing to be enabled.",
+      "bpfConnStateMapSize": "Size of the BPF connection state map. Larger values track more concurrent connections at the cost of memory."
     },
     "group": {
       "Min": "For each connection, select the node that has minimum latency based on the latest measurement from the group",
@@ -170,6 +177,9 @@
   },
   "dialMode": "Dial Mode",
   "disableWaitingNetwork": "Disable Waiting Network",
+  "disableThp": "Disable THP",
+  "autoSniffPunt": "Auto Sniff Punt",
+  "bpfConnStateMapSize": "BPF Connection State Map Size",
   "disconnected": "disconnected",
   "display name": "Display Name",
   "routingSimple": {
@@ -336,6 +346,9 @@
     "dark": "Dark"
   },
   "tlsImplementation": "TLS Implementation",
+  "tlsFragment": "TLS Fragment",
+  "tlsFragmentLength": "TLS Fragment Length",
+  "tlsFragmentInterval": "TLS Fragment Interval",
   "tproxyPort": "Transparent Proxy Port",
   "tproxyPortProtect": "Tproxy Port Protection",
   "pprofPort": "pprof Port",
@@ -347,6 +360,7 @@
   "fallbackResolver": "Fallback Resolver",
   "trace": "trace",
   "udpCheckDns": "DNS for UDP Check",
+  "udphopInterval": "UDP Hop Interval",
   "updatedAt": "Updated at",
   "user": "User",
   "username": "Username",

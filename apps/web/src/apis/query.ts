@@ -327,12 +327,18 @@ export function useConfigsQuery() {
                 disableWaitingNetwork
                 autoConfigKernelParameter
                 sniffingTimeout
+                disableThp
+                autoSniffPunt
+                bpfConnStateMapSize
                 tlsImplementation
                 utlsImitate
                 tproxyPortProtect
                 soMarkFromDae
                 pprofPort
-                enableLocalTcpFastRedirect
+                tlsFragment
+                tlsFragmentLength
+                tlsFragmentInterval
+                udphopInterval
                 mptcp
                 bandwidthMaxTx
                 bandwidthMaxRx

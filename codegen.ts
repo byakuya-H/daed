@@ -8,6 +8,12 @@ export default {
   generates: {
     'apps/web/src/schemas/gql/': {
       preset: 'client',
+      config: {
+        scalars: {
+          Duration: 'string',
+          Time: 'string',
+        },
+      },
     },
   },
   hooks: { afterOneFileWrite: ['prettier -w'] },

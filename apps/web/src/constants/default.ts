@@ -26,20 +26,26 @@ export const DEFAULT_SO_MARK_FROM_DAE = 0
 export const DEFAULT_ALLOW_INSECURE = false
 export const DEFAULT_CHECK_INTERVAL_SECONDS = 30
 export const DEFAULT_CHECK_TOLERANCE_MS = 0
-export const DEFAULT_SNIFFING_TIMEOUT_MS = 100
+export const DEFAULT_SNIFFING_TIMEOUT_MS = 30
 export const DEFAULT_UDP_CHECK_DNS = ['dns.google:53', '8.8.8.8', '2001:4860:4860::8888']
 export const DEFAULT_TCP_CHECK_URL = ['http://cp.cloudflare.com', '1.1.1.1', '2606:4700:4700::1111']
 export const DEFAULT_DIAL_MODE = DialMode.domain
 export const DEFAULT_TCP_CHECK_HTTP_METHOD = TcpCheckHttpMethod.HEAD
 export const DEFAULT_DISABLE_WAITING_NETWORK = false
-export const DEFAULT_AUTO_CONFIG_KERNEL_PARAMETER = true
+export const DEFAULT_AUTO_CONFIG_KERNEL_PARAMETER = false
 export const DEFAULT_TLS_IMPLEMENTATION = TLSImplementation.tls
 export const DEFAULT_UTLS_IMITATE = UTLSImitate.chrome_auto
 export const DEFAULT_MPTCP = false
-export const DEFAULT_ENABLE_LOCAL_TCP_FAST_REDIRECT = false
+export const DEFAULT_TLS_FRAGMENT = false
+export const DEFAULT_TLS_FRAGMENT_LENGTH = '50-100'
+export const DEFAULT_TLS_FRAGMENT_INTERVAL = '10-20'
+export const DEFAULT_UDPHOP_INTERVAL = '30s'
+export const DEFAULT_DISABLE_THP = false
+export const DEFAULT_AUTO_SNIFF_PUNT = true
+export const DEFAULT_BPF_CONN_STATE_MAP_SIZE = 262144
 export const DEFAULT_PPROF_PORT = 0
-export const DEFAULT_BANDWIDTH_MAX_TX = '200 mbps'
-export const DEFAULT_BANDWIDTH_MAX_RX = '1 gbps'
+export const DEFAULT_BANDWIDTH_MAX_TX = '0'
+export const DEFAULT_BANDWIDTH_MAX_RX = '0'
 export const DEFAULT_BOOTSTRAP_RESOLVER = ''
 export const DEFAULT_FALLBACK_RESOLVER = '8.8.8.8:53'
 
@@ -69,7 +75,13 @@ export function DEFAULT_CONFIG_WITH_LAN_INTERFACEs(interfaces: string[] = []): G
     tlsImplementation: DEFAULT_TLS_IMPLEMENTATION,
     utlsImitate: DEFAULT_UTLS_IMITATE,
     disableWaitingNetwork: DEFAULT_DISABLE_WAITING_NETWORK,
-    enableLocalTcpFastRedirect: DEFAULT_ENABLE_LOCAL_TCP_FAST_REDIRECT,
+    tlsFragment: DEFAULT_TLS_FRAGMENT,
+    tlsFragmentLength: DEFAULT_TLS_FRAGMENT_LENGTH,
+    tlsFragmentInterval: DEFAULT_TLS_FRAGMENT_INTERVAL,
+    udphopInterval: DEFAULT_UDPHOP_INTERVAL,
+    disableThp: DEFAULT_DISABLE_THP,
+    autoSniffPunt: DEFAULT_AUTO_SNIFF_PUNT,
+    bpfConnStateMapSize: DEFAULT_BPF_CONN_STATE_MAP_SIZE,
     mptcp: DEFAULT_MPTCP,
     bandwidthMaxTx: DEFAULT_BANDWIDTH_MAX_TX,
     bandwidthMaxRx: DEFAULT_BANDWIDTH_MAX_RX,

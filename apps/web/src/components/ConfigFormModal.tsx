@@ -25,24 +25,30 @@ import { Select } from '~/components/ui/select'
 import {
   DEFAULT_ALLOW_INSECURE,
   DEFAULT_AUTO_CONFIG_KERNEL_PARAMETER,
+  DEFAULT_AUTO_SNIFF_PUNT,
   DEFAULT_BANDWIDTH_MAX_RX,
   DEFAULT_BANDWIDTH_MAX_TX,
   DEFAULT_BOOTSTRAP_RESOLVER,
+  DEFAULT_BPF_CONN_STATE_MAP_SIZE,
   DEFAULT_CHECK_INTERVAL_SECONDS,
   DEFAULT_CHECK_TOLERANCE_MS,
   DEFAULT_DIAL_MODE,
+  DEFAULT_DISABLE_THP,
   DEFAULT_DISABLE_WAITING_NETWORK,
-  DEFAULT_ENABLE_LOCAL_TCP_FAST_REDIRECT,
   DEFAULT_FALLBACK_RESOLVER,
   DEFAULT_MPTCP,
   DEFAULT_SNIFFING_TIMEOUT_MS,
   DEFAULT_SO_MARK_FROM_DAE,
   DEFAULT_TCP_CHECK_HTTP_METHOD,
   DEFAULT_TCP_CHECK_URL,
+  DEFAULT_TLS_FRAGMENT,
+  DEFAULT_TLS_FRAGMENT_INTERVAL,
+  DEFAULT_TLS_FRAGMENT_LENGTH,
   DEFAULT_TLS_IMPLEMENTATION,
   DEFAULT_TPROXY_PORT,
   DEFAULT_TPROXY_PORT_PROTECT,
   DEFAULT_UDP_CHECK_DNS,
+  DEFAULT_UDPHOP_INTERVAL,
   DEFAULT_UTLS_IMITATE,
   DialMode,
   GET_LOG_LEVEL_STEPS,
@@ -74,8 +80,14 @@ const schema = z.object({
   utlsImitate: z.string(),
   tproxyPortProtect: z.boolean(),
   soMarkFromDae: z.number(),
+  disableThp: z.boolean(),
+  autoSniffPunt: z.boolean(),
+  bpfConnStateMapSize: z.number(),
   mptcp: z.boolean(),
-  enableLocalTcpFastRedirect: z.boolean(),
+  tlsFragment: z.boolean(),
+  tlsFragmentLength: z.string(),
+  tlsFragmentInterval: z.string(),
+  udphopInterval: z.string(),
   bandwidthMaxTx: z.string(),
   bandwidthMaxRx: z.string(),
   bootstrapResolver: z.string(),
@@ -87,10 +99,16 @@ type FormValues = z.infer<typeof schema>
 const defaultValues: FormValues = {
   name: '',
   mptcp: DEFAULT_MPTCP,
-  enableLocalTcpFastRedirect: DEFAULT_ENABLE_LOCAL_TCP_FAST_REDIRECT,
+  tlsFragment: DEFAULT_TLS_FRAGMENT,
+  tlsFragmentLength: DEFAULT_TLS_FRAGMENT_LENGTH,
+  tlsFragmentInterval: DEFAULT_TLS_FRAGMENT_INTERVAL,
+  udphopInterval: DEFAULT_UDPHOP_INTERVAL,
   bandwidthMaxTx: DEFAULT_BANDWIDTH_MAX_TX,
   bandwidthMaxRx: DEFAULT_BANDWIDTH_MAX_RX,
   soMarkFromDae: DEFAULT_SO_MARK_FROM_DAE,
+  disableThp: DEFAULT_DISABLE_THP,
+  autoSniffPunt: DEFAULT_AUTO_SNIFF_PUNT,
+  bpfConnStateMapSize: DEFAULT_BPF_CONN_STATE_MAP_SIZE,
   logLevelNumber: 2,
   tproxyPort: DEFAULT_TPROXY_PORT,
   tproxyPortProtect: DEFAULT_TPROXY_PORT_PROTECT,
@@ -326,12 +344,6 @@ export function ConfigFormDrawer({
                       />
 
                       <Checkbox
-                        label={t('enableLocalTcpFastRedirect')}
-                        checked={formValues.enableLocalTcpFastRedirect}
-                        onCheckedChange={(checked) => setValue('enableLocalTcpFastRedirect', !!checked)}
-                      />
-
-                      <Checkbox
                         label={t('mptcp')}
                         checked={formValues.mptcp}
                         onCheckedChange={(checked) => setValue('mptcp', !!checked)}
@@ -501,6 +513,60 @@ export function ConfigFormDrawer({
                           onChange={(val) => setValue('utlsImitate', val || '')}
                         />
                       )}
+
+                      <Checkbox
+                        label={t('tlsFragment')}
+                        description={t('descriptions.config.tlsFragment')}
+                        checked={formValues.tlsFragment}
+                        onCheckedChange={(checked) => setValue('tlsFragment', !!checked)}
+                      />
+
+                      {formValues.tlsFragment && (
+                        <>
+                          <Input
+                            label={t('tlsFragmentLength')}
+                            description={t('descriptions.config.tlsFragmentLength')}
+                            value={formValues.tlsFragmentLength}
+                            onChange={(e) => setValue('tlsFragmentLength', e.target.value)}
+                          />
+
+                          <Input
+                            label={t('tlsFragmentInterval')}
+                            description={t('descriptions.config.tlsFragmentInterval')}
+                            value={formValues.tlsFragmentInterval}
+                            onChange={(e) => setValue('tlsFragmentInterval', e.target.value)}
+                          />
+                        </>
+                      )}
+
+                      <Input
+                        label={t('udphopInterval')}
+                        description={t('descriptions.config.udphopInterval')}
+                        value={formValues.udphopInterval}
+                        onChange={(e) => setValue('udphopInterval', e.target.value)}
+                      />
+
+                      <Checkbox
+                        label={t('disableThp')}
+                        description={t('descriptions.config.disableThp')}
+                        checked={formValues.disableThp}
+                        onCheckedChange={(checked) => setValue('disableThp', !!checked)}
+                      />
+
+                      <Checkbox
+                        label={t('autoSniffPunt')}
+                        description={t('descriptions.config.autoSniffPunt')}
+                        checked={formValues.autoSniffPunt}
+                        onCheckedChange={(checked) => setValue('autoSniffPunt', !!checked)}
+                      />
+
+                      <NumberInput
+                        label={t('bpfConnStateMapSize')}
+                        description={t('descriptions.config.bpfConnStateMapSize')}
+                        min={0}
+                        value={formValues.bpfConnStateMapSize}
+                        onChange={(val) => setValue('bpfConnStateMapSize', Number(val))}
+                      />
 
                       <Input
                         label={t('bandwidthMaxTx')}
