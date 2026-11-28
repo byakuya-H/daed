@@ -2,7 +2,9 @@ OUTPUT ?= daed
 APPNAME ?= daed
 VERSION ?= 0.0.0.unknown
 
-.PHONY: submodules submodule
+# `dist` must rerun whenever the frontend sources change; depending only on
+# package.json/pnpm-lock.yaml left a stale web bundle embedded in daed.
+.PHONY: submodules submodule dist
 
 daed:
 
