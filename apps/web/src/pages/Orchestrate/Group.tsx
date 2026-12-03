@@ -1,9 +1,9 @@
 import type { DraggableProvidedDragHandleProps, DraggableStateSnapshot } from '@hello-pangea/dnd'
-import type { NodeLatencyProbeResult } from '~/apis'
+import type { NodeItem, NodeLatencyProbeResult  } from '~/apis'
 import type { GroupFormModalRef } from '~/components/GroupFormModal'
 import type { GroupPickerItem } from '~/components/GroupResourcePickerModal'
 import type { DraggingResource } from '~/constants'
-import type { GroupsQuery, NodesQuery, SubscriptionsQuery } from '~/schemas/gql/graphql'
+import type { GroupsQuery, SubscriptionsQuery } from '~/schemas/gql/graphql'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
 import { useStore } from '@nanostores/react'
 
@@ -90,7 +90,7 @@ export function GroupResource({
   }, [draggingResource])
 
   const groups: GroupsQuery['groups'] = groupsQuery?.groups || []
-  const nodes: NodesQuery['nodes']['edges'] = nodesQuery?.nodes.edges || []
+  const nodes: NodeItem[] = nodesQuery?.nodes.edges || []
   const subscriptions: SubscriptionsQuery['subscriptions'] = subscriptionsQuery?.subscriptions || []
   const groupSortOrder = appState.groupSortableKeys as string[]
 
@@ -348,7 +348,10 @@ export function GroupResource({
         {(provided) => (
           <div ref={provided.innerRef} {...provided.droppableProps} className="flex flex-col gap-3">
             {sortedGroups.map(
-              ({ id: groupId, name, policy, policyParams, nodes: groupNodes, subscriptions: groupSubscriptions }, index) => (
+              (
+                { id: groupId, name, policy, policyParams, nodes: groupNodes, subscriptions: groupSubscriptions },
+                index,
+              ) => (
                 <Draggable key={groupId} draggableId={`group-${groupId}`} index={index}>
                   {(draggableProvided, snapshot) => (
                     <div

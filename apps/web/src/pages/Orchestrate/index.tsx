@@ -1,6 +1,6 @@
 import type { DragUpdate, DropResult } from '@hello-pangea/dnd'
 import type { DraggingResource } from '~/constants'
-import type { GroupsQuery, NodesQuery, SubscriptionsQuery } from '~/schemas/gql/graphql'
+import type { GroupsQuery, SubscriptionsQuery } from '~/schemas/gql/graphql'
 import { DragDropContext } from '@hello-pangea/dnd'
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -15,7 +15,7 @@ import {
   useSubscriptionsQuery,
   useTestNodeLatenciesMutation,
 } from '~/apis'
-import type { NodeLatencyProbeResult } from '~/apis'
+import type { NodeItem, NodeLatencyProbeResult } from '~/apis'
 import { DraggableResourceType } from '~/constants'
 import { useMediaQuery } from '~/hooks'
 import { appStateAtom, groupSortOrdersAtom } from '~/store'
@@ -37,7 +37,9 @@ function arrayMove<T>(array: T[], from: number, to: number): T[] {
 
 export function OrchestratePage() {
   const { data: configsQuery } = useConfigsQuery()
-  const { data: nodesQuery } = useNodesQuery()
+  // The Node page lists subscription-owned nodes too (read-only); other pickers
+  // (e.g. Group's "add node") keep the default of standalone nodes only.
+  const { data: nodesQuery } = useNodesQuery(true)
   const { data: groupsQuery } = useGroupsQuery()
   const { data: subscriptionsQuery } = useSubscriptionsQuery()
 
@@ -124,7 +126,7 @@ export function OrchestratePage() {
   // Get sorted node IDs
   const sortedNodeIds = useMemo(() => {
     if (nodes.length === 0) return []
-    const currentIds = nodes.map((n: NodesQuery['nodes']['edges'][number]) => n.id)
+    const currentIds = nodes.map((n: NodeItem) => n.id)
     const currentIdSet = new Set(currentIds)
 
     const result = nodeSortOrder.filter((id) => currentIdSet.has(id))
@@ -142,7 +144,7 @@ export function OrchestratePage() {
   // Get sorted nodes
   const sortedNodes = useMemo(() => {
     if (nodes.length === 0) return []
-    const nodeMap = new Map(nodes.map((n: NodesQuery['nodes']['edges'][number]) => [n.id, n]))
+    const nodeMap = new Map(nodes.map((n: NodeItem) => [n.id, n]))
     return sortedNodeIds.map((id) => nodeMap.get(id)).filter(Boolean) as typeof nodes
   }, [nodes, sortedNodeIds])
 
@@ -172,6 +174,11 @@ export function OrchestratePage() {
   }, [subscriptions, sortedSubscriptionIds])
 
   const groupSortOrder = appState.groupSortableKeys as string[]
+
+  const subscriptionTags = useMemo(
+    () => Object.fromEntries(subscriptions.map((sub) => [sub.id, sub.tag || ''])),
+    [subscriptions],
+  )
 
   const sortedGroupIds = useMemo(() => {
     if (groups.length === 0) return []
@@ -636,6 +643,7 @@ export function OrchestratePage() {
           />
           <NodeResource
             sortedNodes={sortedNodes}
+            subscriptionTags={subscriptionTags}
             highlight={draggingResource?.type === DraggableResourceType.groupNode}
             nodeLatencies={nodeLatencies}
           />

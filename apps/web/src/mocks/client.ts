@@ -42,6 +42,40 @@ const mockHandlers: Record<string, (variables?: Variables) => unknown> = {
   Configs: () => mockConfigs,
   Nodes: () => mockNodes,
   Subscriptions: () => mockSubscriptions,
+  PreviewClashSubscription: () => ({
+    previewClashSubscription: {
+      proxies: [
+        { key: 'ss', count: 12 },
+        { key: 'vmess', count: 4 },
+      ],
+      groups: [{ key: 'select', count: 3 }],
+      rules: [
+        { key: 'DOMAIN-SUFFIX', count: 240 },
+        { key: 'MATCH', count: 1 },
+      ],
+      groupDrafts: [
+        {
+          name: 'PROXY',
+          policy: 'min_avg10',
+          memberCount: 12,
+          members: [],
+          regex: '',
+          skipped: [],
+          warnings: ['select is mapped to min_avg10'],
+        },
+      ],
+      warnings: [],
+      skipped: [],
+      dns: {
+        body: "  upstream {\n    ns0: 'udp://223.5.5.5:53'\n  }\n  routing {\n    request {\n      fallback: ns0\n    }\n  }\n",
+        upstreams: ['udp://223.5.5.5:53'],
+        policyRules: 0,
+        internalRules: 0,
+        skipped: ['dns.fallback-filter: dae cannot detect polluted answers'],
+        warnings: [],
+      },
+    },
+  }),
   Groups: () => mockGroups,
   Routings: () => mockRoutings,
   DNSs: () => mockDNSs,

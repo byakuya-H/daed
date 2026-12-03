@@ -1,6 +1,5 @@
+import type { NodeItem, NodeLatencyProbeResult  } from '~/apis'
 import type { QRCodeModalRef } from '~/components/QRCodeModal.tsx'
-import type { NodesQuery } from '~/schemas/gql/graphql.ts'
-import type { NodeLatencyProbeResult } from '~/apis'
 import { Droppable } from '@hello-pangea/dnd'
 import { Cloud, CloudUpload, Eye, FileInput, Pencil } from 'lucide-react'
 import { Fragment, useRef, useState } from 'react'
@@ -22,10 +21,13 @@ export function NodeResource({
   sortedNodes,
   highlight,
   nodeLatencies,
+  subscriptionTags,
 }: {
-  sortedNodes: NodesQuery['nodes']['edges']
+  sortedNodes: NodeItem[]
   highlight?: boolean
   nodeLatencies?: Record<string, NodeLatencyProbeResult>
+  /** subscriptionID -> subscription tag, used to badge imported nodes. */
+  subscriptionTags?: Record<string, string>
 }) {
   const { t } = useTranslation()
 
@@ -66,33 +68,42 @@ export function NodeResource({
             {...provided.droppableProps}
             className={cn('flex flex-col gap-3 min-h-[100px]', snapshot.isDraggingOver && 'bg-primary/5 rounded-lg')}
           >
-            {sortedNodes.map(({ id, name, tag, protocol, link }, index) => (
+            {sortedNodes.map(({ id, name, tag, protocol, link, subscriptionID }, index) => (
               <SortableNodeCard
                 key={id}
                 id={`node-${id}`}
                 index={index}
                 name={tag || name}
-                leftSection={protocol}
+                leftSection={
+                  <Fragment>
+                    {protocol}
+                    {subscriptionID && (
+                      <span className="ml-1 text-[10px] uppercase text-primary">{t('fromSubscription')}</span>
+                    )}
+                  </Fragment>
+                }
                 actions={
                   <Fragment>
-                    <SimpleTooltip label={t('actions.edit')}>
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
-                        onClick={() => {
-                          setEditingNode({
-                            id,
-                            link,
-                            tag: tag || '',
-                            name: name || '',
-                          })
-                          setOpenedEditNodeFormModal(true)
-                        }}
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                    </SimpleTooltip>
+                    {!subscriptionID && (
+                      <SimpleTooltip label={t('actions.edit')}>
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                          onClick={() => {
+                            setEditingNode({
+                              id,
+                              link,
+                              tag: tag || '',
+                              name: name || '',
+                            })
+                            setOpenedEditNodeFormModal(true)
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </SimpleTooltip>
+                    )}
                     <SimpleTooltip label={t('actions.viewQRCode')}>
                       <Button
                         variant="ghost"
@@ -111,14 +122,15 @@ export function NodeResource({
                     </SimpleTooltip>
                   </Fragment>
                 }
-                onRemove={() => removeNodesMutation.mutate([id])}
+                onRemove={subscriptionID ? undefined : () => removeNodesMutation.mutate([id])}
               >
                 {nodeLatencies?.[id] && (
-                  <p className="text-xs font-medium text-primary">
-                    {formatLatencyLabel(nodeLatencies[id], t)}
-                  </p>
+                  <p className="text-xs font-medium text-primary">{formatLatencyLabel(nodeLatencies[id], t)}</p>
                 )}
                 {name && name !== tag && <p className="text-xs opacity-70">{name}</p>}
+                {subscriptionID && subscriptionTags?.[subscriptionID] && (
+                  <p className="text-xs text-primary">{subscriptionTags[subscriptionID]}</p>
+                )}
                 <Spoiler label={link} showLabel={t('actions.show sensitive')} hideLabel={t('actions.hide')} />
               </SortableNodeCard>
             ))}

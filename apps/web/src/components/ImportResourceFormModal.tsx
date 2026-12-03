@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Minus, Plus } from 'lucide-react'
+import { Eye, Minus, Plus } from 'lucide-react'
 import { useCallback } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -38,11 +38,17 @@ export function ImportResourceFormModal({
   opened,
   onClose,
   handleSubmit: onSubmitProp,
+  onPreview,
+  keepOpen = false,
 }: {
   title: string
   opened: boolean
   onClose: () => void
   handleSubmit: (values: FormValues) => Promise<void>
+  /** Optional read-only preview for a single link (currently Clash profiles). */
+  onPreview?: (link: string, tag: string) => void
+  /** When true (a dialog is stacked on top), outside clicks/ESC must not close this form. */
+  keepOpen?: boolean
 }) {
   const { t } = useTranslation()
 
@@ -84,7 +90,16 @@ export function ImportResourceFormModal({
 
   return (
     <Dialog open={opened} onOpenChange={handleClose}>
-      <ScrollableDialogContent size="lg">
+      <ScrollableDialogContent
+        size="lg"
+        // The form holds pasted links/tags; an accidental click on the overlay
+        // (or on a stacked preview dialog) must not discard them. Closing is
+        // explicit: the ✕ button, Cancel, or a successful import.
+        onInteractOutside={(event) => event.preventDefault()}
+        onEscapeKeyDown={(event) => {
+          if (keepOpen) event.preventDefault()
+        }}
+      >
         <ScrollableDialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </ScrollableDialogHeader>
@@ -113,16 +128,30 @@ export function ImportResourceFormModal({
                   <div className="flex flex-col">
                     {/* Spacer for label height */}
                     <div className="h-[22px]" />
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="icon"
-                      className="h-9 w-9 shrink-0"
-                      onClick={() => remove(i)}
-                      disabled={fields.length === 1}
-                    >
-                      <Minus className="h-4 w-4" />
-                    </Button>
+                    <div className="flex gap-2">
+                      {onPreview && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="h-9 shrink-0 gap-1.5 px-3"
+                          disabled={!resources[i]?.link}
+                          onClick={() => onPreview(resources[i]?.link || '', resources[i]?.tag || '')}
+                        >
+                          <Eye className="h-4 w-4" />
+                          {t('clashPreview.previewShort')}
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="h-9 w-9 shrink-0"
+                        onClick={() => remove(i)}
+                        disabled={fields.length === 1}
+                      >
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ))}

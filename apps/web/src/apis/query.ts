@@ -239,16 +239,34 @@ export function useNodeLatenciesQuery(refetchIntervalMs: number) {
   })
 }
 
-export function useNodesQuery() {
+export interface NodeItem {
+  id: string
+  name: string
+  link: string
+  address: string
+  protocol: string
+  tag: string | null
+  /** Set when the node is owned by a subscription (read-only in the dashboard). */
+  subscriptionID: string | null
+}
+
+export interface NodesQuery {
+  nodes: { edges: NodeItem[] }
+}
+
+// includeSubscriptionNodes defaults to false so pickers (e.g. "add node to
+// group") keep listing standalone nodes only. The Node page opts in to inspect
+// nodes imported from subscriptions.
+export function useNodesQuery(includeSubscriptionNodes = false) {
   const gqlClient = useGQLQueryClient()
 
   return useQuery({
-    queryKey: QUERY_KEY_NODE,
-    queryFn: async () =>
-      gqlClient.request(
-        graphql(`
-          query Nodes {
-            nodes {
+    queryKey: [...QUERY_KEY_NODE, { includeSubscriptionNodes }],
+    queryFn: () =>
+      gqlClient.request<NodesQuery, { includeSubscriptionNodes: boolean }>(
+        `
+          query Nodes($includeSubscriptionNodes: Boolean) {
+            nodes(includeSubscriptionNodes: $includeSubscriptionNodes) {
               edges {
                 id
                 name
@@ -256,10 +274,12 @@ export function useNodesQuery() {
                 address
                 protocol
                 tag
+                subscriptionID
               }
             }
           }
-        `),
+        `,
+        { includeSubscriptionNodes },
       ),
   })
 }
@@ -294,6 +314,153 @@ export function useSubscriptionsQuery() {
           }
         `),
       ),
+  })
+}
+
+export interface ClashCount {
+  key: string
+  count: number
+}
+
+export interface ClashDNSDraft {
+  body: string
+  upstreams: string[]
+  policyRules: number
+  internalRules: number
+  skipped: string[]
+  warnings: string[]
+}
+
+export interface ClashGroupDraft {
+  name: string
+  policy: string
+  memberCount: number
+  members: string[]
+  regex: string
+  skipped: string[]
+  warnings: string[]
+}
+
+export interface ClashRoutingDraft {
+  body: string
+  total: number
+  matched: number
+  targets: ClashCount[]
+  skipped: string[]
+  warnings: string[]
+}
+
+export interface ClashProfilePreview {
+  proxies: ClashCount[]
+  groups: ClashCount[]
+  rules: ClashCount[]
+  groupDrafts: ClashGroupDraft[]
+  warnings: string[]
+  skipped: string[]
+  dns?: ClashDNSDraft | null
+  routing?: ClashRoutingDraft | null
+}
+
+// useClashProfilePreviewQuery is the read-only Phase-0 preview: it returns what a
+// Clash/Mihomo subscription contains (counts, groups, rules, generated dns body)
+// without writing anything to the backend.
+//
+// It uses a raw document (like useTestNodeLatenciesMutation) so the generated
+// GraphQL client types do not have to be regenerated just for a preview.
+export async function fetchClashProfilePreview(
+  gqlClient: ReturnType<typeof useGQLQueryClient>,
+  link: string,
+): Promise<ClashProfilePreview> {
+  const data = await gqlClient.request<{ previewClashSubscription: ClashProfilePreview }, { link: string }>(
+    `
+          query PreviewClashSubscription($link: String!) {
+            previewClashSubscription(link: $link) {
+              proxies {
+                key
+                count
+              }
+              groups {
+                key
+                count
+              }
+              rules {
+                key
+                count
+              }
+              groupDrafts {
+                name
+                policy
+                memberCount
+                members
+                regex
+                skipped
+                warnings
+              }
+              warnings
+              skipped
+              dns {
+                body
+                upstreams
+                policyRules
+                internalRules
+                skipped
+                warnings
+              }
+              routing {
+                body
+                total
+                matched
+                targets {
+                  key
+                  count
+                }
+                skipped
+                warnings
+              }
+            }
+          }
+        `,
+    { link },
+  )
+  return data.previewClashSubscription
+}
+
+export interface SubscriptionNodeRef {
+  id: string
+  name: string
+}
+
+// fetchSubscriptionNodes lists the nodes that belong to one subscription, so the
+// "create groups" flow can bind concrete node IDs (groupAddNodes) instead of a
+// name-filter regex.
+export async function fetchSubscriptionNodes(
+  gqlClient: ReturnType<typeof useGQLQueryClient>,
+  subscriptionId: string,
+): Promise<SubscriptionNodeRef[]> {
+  const data = await gqlClient.request<{ nodes: { edges: SubscriptionNodeRef[] } }, { id: string }>(
+    `
+      query SubscriptionNodes($id: ID) {
+        nodes(subscriptionId: $id) {
+          edges {
+            id
+            name
+          }
+        }
+      }
+    `,
+    { id: subscriptionId },
+  )
+  return data.nodes.edges
+}
+
+export function useClashProfilePreviewQuery(link: string, enabled: boolean) {
+  const gqlClient = useGQLQueryClient()
+
+  return useQuery({
+    queryKey: ['clashProfilePreview', link],
+    queryFn: () => fetchClashProfilePreview(gqlClient, link),
+    enabled: enabled && link.length > 0,
+    retry: false,
   })
 }
 
